@@ -9,6 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   
+  <!-- Supabase JS -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
   <style>
     :root {
       --bg-primary: #0a0a0f;
@@ -537,28 +540,14 @@
     }
 
     .loading {
-      display: none;
-      text-align: center;
-      padding: 40px;
-      color: var(--text-secondary);
-    }
-
-    .loading.show {
-      display: block;
-    }
-
-    .spinner {
-      width: 32px;
-      height: 32px;
+      display: inline-block;
+      width: 20px;
+      height: 20px;
       border: 3px solid var(--border);
       border-top: 3px solid var(--accent-primary);
       border-radius: 50%;
       animation: spin 1s linear infinite;
-      margin: 0 auto 16px;
-    }
-
-    .logout-btn {
-      margin-top: 20px;
+      margin-right: 8px;
     }
 
     .character-count {
@@ -621,12 +610,8 @@
   </style>
 </head>
 <body>
-  <div class="theme-toggle" id="themeToggle" title="Toggle theme">
-    🌙
-  </div>
-
+  <div class="theme-toggle" id="themeToggle" title="Toggle theme">🌙</div>
   <div class="toast" id="toast"></div>
-  
   <div class="modal" id="imageModal">
     <div class="modal-content" id="modalContent"></div>
   </div>
@@ -751,7 +736,7 @@
             </div>
 
             <div style="display: flex; gap: 12px; margin-top: 12px;">
-              <button class="btn btn-danger logout-btn" style="width: 100%;" onclick="logoutUser()">
+              <button class="btn btn-danger" style="width: 100%;" onclick="logoutUser()">
                 🚪 Logout
               </button>
             </div>
@@ -784,7 +769,7 @@
               <span>Attach Image (optional)</span>
             </div>
             <div class="image-preview" id="imagePreview" style="display: none;">
-              <img id="previewImg" alt="Preview" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/d78379e9-7a77-4199-b086-266d0e2a61f7.png">
+              <img id="previewImg" alt="Preview" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/ab94d095-4143-4638-a98b-5d3f480cd391.png">
               <button class="remove-btn" onclick="removeImage()">&times;</button>
             </div>
           </div>
@@ -831,6 +816,13 @@
   </main>
 
   <script>
+    // ⚠️ REPLACE THESE WITH YOUR SUPABASE PROJECT DETAILS
+    const SUPABASE_URL = 'https://vxsochblfjkizgapzdjs.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ4c29jaGJsZmpraXpnYXB6ZGpzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY2OTIwMjIsImV4cCI6MjA3MjI2ODAyMn0.ijvaZiCiBhCNa1J8VxfpfcT7JBo4Mg7dacbea07zNsc';
+    
+    // Initialize Supabase client
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
     // Global state
     let currentUser = null;
     let currentScreen = 'welcomeScreen';
@@ -845,27 +837,19 @@
     });
 
     function setupEventListeners() {
-      // Theme toggle
       document.getElementById('themeToggle').addEventListener('click', toggleTheme);
-      
-      // Image upload
       document.getElementById('imageInput').addEventListener('change', handleImageSelect);
       
-      // Modal close
       document.getElementById('imageModal').addEventListener('click', function(e) {
-        if (e.target === this) {
-          closeModal();
-        }
+        if (e.target === this) closeModal();
       });
 
-      // Character counting
       setupCharacterCounter('usernameInput', 'usernameCount', 20);
       setupCharacterCounter('bioInput', 'bioCount', 150);
       setupCharacterCounter('messageText', 'messageCount', 500);
       setupCharacterCounter('editUsernameInput', 'editUsernameCount', 20);
       setupCharacterCounter('editBioInput', 'editBioCount', 150);
 
-      // Enter key handling
       document.getElementById('messageText').addEventListener('keydown', function(e) {
         if (e.key === 'Enter' && e.ctrlKey) {
           e.preventDefault();
@@ -873,7 +857,6 @@
         }
       });
 
-      // Login on Enter
       document.getElementById('loginUsernameInput').addEventListener('keydown', function(e) {
         if (e.key === 'Enter') {
           e.preventDefault();
@@ -893,17 +876,13 @@
         counter.textContent = `${length}/${maxLength}`;
         
         counter.className = 'character-count';
-        if (length > maxLength * 0.8) {
-          counter.classList.add('warning');
-        }
-        if (length >= maxLength) {
-          counter.classList.add('danger');
-        }
+        if (length > maxLength * 0.8) counter.classList.add('warning');
+        if (length >= maxLength) counter.classList.add('danger');
       });
     }
 
     function loadCurrentUser() {
-      const user = localStorage.getItem('anonmsg_user');
+      const user = localStorage.getItem('anonmsg_current_user');
       if (user) {
         currentUser = JSON.parse(user);
         showScreen('dashboardScreen');
@@ -911,25 +890,24 @@
       }
     }
 
-    function checkUrlParams() {
+    async function checkUrlParams() {
       const params = new URLSearchParams(window.location.search);
       const username = params.get('to');
       
       if (username) {
         if (currentUser && username === currentUser.username) {
-          // Can't send message to yourself
           showToast('You cannot send a message to yourself', 'error');
           showScreen('dashboardScreen');
           window.history.replaceState({}, '', window.location.pathname);
           return;
         }
         
-        loadRecipientProfile(username);
+        await loadRecipientProfile(username);
         showScreen('sendMessageScreen');
       }
     }
 
-    function createProfile() {
+    async function createProfile() {
       const username = document.getElementById('usernameInput').value.trim();
       const bio = document.getElementById('bioInput').value.trim();
       const btn = document.getElementById('createProfileBtn');
@@ -950,42 +928,56 @@
       }
 
       btn.disabled = true;
-      btn.textContent = 'Creating...';
+      btn.innerHTML = '<div class="loading"></div>Creating...';
 
-      // Check if username exists
-      const existingUsers = JSON.parse(localStorage.getItem('anonmsg_users') || '{}');
-      if (existingUsers[username.toLowerCase()]) {
-        showToast('Username already taken', 'error');
+      try {
+        // Check if username exists
+        const { data: existingUser } = await supabase
+          .from('users')
+          .select('username')
+          .eq('username', username.toLowerCase())
+          .single();
+
+        if (existingUser) {
+          showToast('Username already taken', 'error');
+          return;
+        }
+
+        // Create new user
+        const { data: newUser, error } = await supabase
+          .from('users')
+          .insert({
+            username: username.toLowerCase(),
+            display_name: username,
+            bio: bio || ''
+          })
+          .select()
+          .single();
+
+        if (error) throw error;
+
+        currentUser = {
+          username: newUser.username,
+          displayName: newUser.display_name,
+          bio: newUser.bio,
+          id: newUser.id
+        };
+
+        localStorage.setItem('anonmsg_current_user', JSON.stringify(currentUser));
+        showToast('Profile created successfully!', 'success');
+        showScreen('dashboardScreen');
+        loadDashboard();
+        
+        document.getElementById('usernameInput').value = '';
+        document.getElementById('bioInput').value = '';
+        
+      } catch (error) {
+        console.error('Error creating profile:', error);
+        showToast('Error creating profile. Please try again.', 'error');
+      } finally {
         btn.disabled = false;
         btn.textContent = 'Create My Profile';
-        return;
       }
-
-      // Create user
-      currentUser = {
-        username: username.toLowerCase(),
-        displayName: username,
-        bio: bio || '',
-        createdAt: Date.now(),
-        messageCount: 0
-      };
-
-      // Save user
-      localStorage.setItem('anonmsg_user', JSON.stringify(currentUser));
-      
-      // Add to users list
-      existingUsers[username.toLowerCase()] = currentUser;
-      localStorage.setItem('anonmsg_users', JSON.stringify(existingUsers));
-
-      showToast('Profile created successfully!', 'success');
-      showScreen('dashboardScreen');
-      loadDashboard();
-      
-      // Clear form
-      document.getElementById('usernameInput').value = '';
-      document.getElementById('bioInput').value = '';
-      btn.disabled = false;
-      btn.textContent = 'Create My Profile';
     }
 
     function showLoginForm() {
@@ -996,7 +988,7 @@
       showScreen('welcomeScreen');
     }
 
-    function loginUser() {
+    async function loginUser() {
       const username = document.getElementById('loginUsernameInput').value.trim();
       const btn = document.getElementById('loginBtn');
       
@@ -1006,37 +998,47 @@
       }
 
       btn.disabled = true;
-      btn.textContent = 'Logging in...';
+      btn.innerHTML = '<div class="loading"></div>Logging in...';
 
-      const users = JSON.parse(localStorage.getItem('anonmsg_users') || '{}');
-      const user = users[username.toLowerCase()];
-      
-      if (!user) {
-        showToast('Username not found', 'error');
+      try {
+        const { data: user, error } = await supabase
+          .from('users')
+          .select('*')
+          .eq('username', username.toLowerCase())
+          .single();
+
+        if (error || !user) {
+          showToast('Username not found', 'error');
+          return;
+        }
+
+        currentUser = {
+          username: user.username,
+          displayName: user.display_name,
+          bio: user.bio,
+          id: user.id
+        };
+
+        localStorage.setItem('anonmsg_current_user', JSON.stringify(currentUser));
+        showToast('Logged in successfully!', 'success');
+        showScreen('dashboardScreen');
+        loadDashboard();
+        
+        document.getElementById('loginUsernameInput').value = '';
+        
+      } catch (error) {
+        console.error('Error logging in:', error);
+        showToast('Error logging in. Please try again.', 'error');
+      } finally {
         btn.disabled = false;
         btn.textContent = 'Login';
-        return;
       }
-
-      currentUser = user;
-      localStorage.setItem('anonmsg_user', JSON.stringify(currentUser));
-      
-      showToast('Logged in successfully!', 'success');
-      showScreen('dashboardScreen');
-      loadDashboard();
-      
-      // Clear form
-      document.getElementById('loginUsernameInput').value = '';
-      btn.disabled = false;
-      btn.textContent = 'Login';
     }
 
     function logoutUser() {
-      if (!confirm('Are you sure you want to logout?')) {
-        return;
-      }
+      if (!confirm('Are you sure you want to logout?')) return;
 
-      localStorage.removeItem('anonmsg_user');
+      localStorage.removeItem('anonmsg_current_user');
       currentUser = null;
       showScreen('welcomeScreen');
       showToast('Logged out successfully', 'success');
@@ -1055,83 +1057,116 @@
       document.getElementById('shareUrl').value = `${window.location.origin}${window.location.pathname}?to=${currentUser.username}`;
     }
 
-    function loadMessages() {
-      const messages = JSON.parse(localStorage.getItem(`anonmsg_messages_${currentUser.username}`) || '[]');
+    async function loadMessages() {
       const container = document.getElementById('messagesContainer');
       
-      if (messages.length === 0) {
-        container.innerHTML = `
-          <div class="empty-state">
-            <div class="empty-icon">📭</div>
-            <h3>No messages yet</h3>
-            <p>Share your link to start receiving anonymous messages!</p>
-          </div>
-        `;
-        return;
-      }
+      try {
+        const { data: messages, error } = await supabase
+          .from('messages')
+          .select('*')
+          .eq('recipient_username', currentUser.username)
+          .order('created_at', { ascending: false });
 
-      // Sort messages by timestamp (newest first)
-      messages.sort((a, b) => b.timestamp - a.timestamp);
+        if (error) throw error;
 
-      container.innerHTML = messages.map(message => `
-        <div class="message-item fade-in">
-          <div class="message-actions">
-            <button onclick="deleteMessage('${message.id}')" title="Delete message">🗑️</button>
-          </div>
-          <div class="message-content">${escapeHtml(message.text)}</div>
-          ${message.image ? `<img class="message-image" src="${message.image}" alt="Attached image" onclick="openImageModal('${message.image}')">` : ''}
-          <div class="message-time">${formatTime(message.timestamp)}</div>
-        </div>
-      `).join('');
-    }
-
-    function deleteMessage(messageId) {
-      if (!confirm('Are you sure you want to delete this message?')) {
-        return;
-      }
-
-      const messages = JSON.parse(localStorage.getItem(`anonmsg_messages_${currentUser.username}`) || '[]');
-      const filteredMessages = messages.filter(m => m.id !== messageId);
-      
-      localStorage.setItem(`anonmsg_messages_${currentUser.username}`, JSON.stringify(filteredMessages));
-      
-      loadMessages();
-      updateStats();
-      showToast('Message deleted', 'success');
-    }
-
-    function updateStats() {
-      const messages = JSON.parse(localStorage.getItem(`anonmsg_messages_${currentUser.username}`) || '[]');
-      const today = new Date().toDateString();
-      const todayMessages = messages.filter(m => new Date(m.timestamp).toDateString() === today);
-      const imageMessages = messages.filter(m => m.image);
-
-      document.getElementById('totalMessages').textContent = messages.length;
-      document.getElementById('totalImages').textContent = imageMessages.length;
-      document.getElementById('totalToday').textContent = todayMessages.length;
-    }
-
-    function loadRecipientProfile(username) {
-      const users = JSON.parse(localStorage.getItem('anonmsg_users') || '{}');
-      const recipient = users[username.toLowerCase()];
-      
-      if (!recipient) {
-        showToast('User not found', 'error');
-        if (currentUser) {
-          showScreen('dashboardScreen');
-        } else {
-          showScreen('welcomeScreen');
+        if (messages.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">📭</div>
+              <h3>No messages yet</h3>
+              <p>Share your link to start receiving anonymous messages!</p>
+            </div>
+          `;
+          return;
         }
-        window.history.replaceState({}, '', window.location.pathname);
-        return;
-      }
 
-      document.getElementById('recipientAvatar').textContent = recipient.displayName.charAt(0).toUpperCase();
-      document.getElementById('recipientName').textContent = recipient.displayName;
-      document.getElementById('recipientBio').textContent = recipient.bio || 'No bio';
+        container.innerHTML = messages.map(message => `
+          <div class="message-item fade-in">
+            <div class="message-actions">
+              <button onclick="deleteMessage('${message.id}')" title="Delete message">🗑️</button>
+            </div>
+            <div class="message-content">${escapeHtml(message.message_text || '')}</div>
+            ${message.image_data ? `<img class="message-image" src="${message.image_data}" alt="Attached image" onclick="openImageModal('${message.image_data}')">` : ''}
+            <div class="message-time">${formatTime(message.created_at)}</div>
+          </div>
+        `).join('');
+
+      } catch (error) {
+        console.error('Error loading messages:', error);
+        showToast('Error loading messages', 'error');
+      }
     }
 
-    function sendMessage() {
+    async function deleteMessage(messageId) {
+      if (!confirm('Are you sure you want to delete this message?')) return;
+
+      try {
+        const { error } = await supabase
+          .from('messages')
+          .delete()
+          .eq('id', messageId);
+
+        if (error) throw error;
+
+        loadMessages();
+        updateStats();
+        showToast('Message deleted', 'success');
+      } catch (error) {
+        console.error('Error deleting message:', error);
+        showToast('Error deleting message', 'error');
+      }
+    }
+
+    async function updateStats() {
+      try {
+        const { data: messages, error } = await supabase
+          .from('messages')
+          .select('*')
+          .eq('recipient_username', currentUser.username);
+
+        if (error) throw error;
+
+        const today = new Date().toDateString();
+        const todayMessages = messages.filter(m => new Date(m.created_at).toDateString() === today);
+        const imageMessages = messages.filter(m => m.image_data);
+
+        document.getElementById('totalMessages').textContent = messages.length;
+        document.getElementById('totalImages').textContent = imageMessages.length;
+        document.getElementById('totalToday').textContent = todayMessages.length;
+      } catch (error) {
+        console.error('Error updating stats:', error);
+      }
+    }
+
+    async function loadRecipientProfile(username) {
+      try {
+        const { data: recipient, error } = await supabase
+          .from('users')
+          .select('*')
+          .eq('username', username.toLowerCase())
+          .single();
+
+        if (error || !recipient) {
+          showToast('User not found', 'error');
+          if (currentUser) {
+            showScreen('dashboardScreen');
+          } else {
+            showScreen('welcomeScreen');
+          }
+          window.history.replaceState({}, '', window.location.pathname);
+          return;
+        }
+
+        document.getElementById('recipientAvatar').textContent = recipient.display_name.charAt(0).toUpperCase();
+        document.getElementById('recipientName').textContent = recipient.display_name;
+        document.getElementById('recipientBio').textContent = recipient.bio || 'No bio';
+      } catch (error) {
+        console.error('Error loading recipient profile:', error);
+        showToast('Error loading profile', 'error');
+      }
+    }
+
+    async function sendMessage() {
       const text = document.getElementById('messageText').value.trim();
       const params = new URLSearchParams(window.location.search);
       const recipientUsername = params.get('to');
@@ -1148,41 +1183,42 @@
       }
 
       btn.disabled = true;
-      btn.textContent = 'Sending...';
+      btn.innerHTML = '<div class="loading"></div>Sending...';
 
-      const message = {
-        id: Date.now() + Math.random().toString(36).substr(2, 9),
-        text: text,
-        image: selectedImage,
-        timestamp: Date.now(),
-        recipient: recipientUsername
-      };
+      try {
+        const { error } = await supabase
+          .from('messages')
+          .insert({
+            recipient_username: recipientUsername,
+            message_text: text,
+            image_data: selectedImage
+          });
 
-      // Save message
-      const messages = JSON.parse(localStorage.getItem(`anonmsg_messages_${recipientUsername}`) || '[]');
-      messages.push(message);
-      localStorage.setItem(`anonmsg_messages_${recipientUsername}`, JSON.stringify(messages));
+        if (error) throw error;
 
-      // Clear form
-      document.getElementById('messageText').value = '';
-      document.getElementById('messageCount').textContent = '0/500';
-      removeImage();
+        document.getElementById('messageText').value = '';
+        document.getElementById('messageCount').textContent = '0/500';
+        removeImage();
 
-      showToast('Message sent anonymously!', 'success');
-      
-      // Redirect after short delay
-      setTimeout(() => {
+        showToast('Message sent anonymously!', 'success');
+        
+        setTimeout(() => {
+          if (currentUser) {
+            showScreen('dashboardScreen');
+            window.history.replaceState({}, '', window.location.pathname);
+          } else {
+            showScreen('welcomeScreen');
+            window.history.replaceState({}, '', window.location.pathname);
+          }
+        }, 1500);
+
+      } catch (error) {
+        console.error('Error sending message:', error);
+        showToast('Error sending message. Please try again.', 'error');
+      } finally {
         btn.disabled = false;
         btn.textContent = 'Send Message';
-        
-        if (currentUser) {
-          showScreen('dashboardScreen');
-          window.history.replaceState({}, '', window.location.pathname);
-        } else {
-          showScreen('welcomeScreen');
-          window.history.replaceState({}, '', window.location.pathname);
-        }
-      }, 1500);
+      }
     }
 
     function handleImageSelect(event) {
@@ -1250,7 +1286,6 @@
       document.getElementById('editUsernameInput').value = currentUser.displayName;
       document.getElementById('editBioInput').value = currentUser.bio;
       
-      // Update character counts
       document.getElementById('editUsernameCount').textContent = `${currentUser.displayName.length}/20`;
       document.getElementById('editBioCount').textContent = `${currentUser.bio.length}/150`;
       
@@ -1262,7 +1297,7 @@
       switchTab('profile');
     }
 
-    function saveProfile() {
+    async function saveProfile() {
       const newDisplayName = document.getElementById('editUsernameInput').value.trim();
       const newBio = document.getElementById('editBioInput').value.trim();
       
@@ -1281,27 +1316,34 @@
         return;
       }
 
-      currentUser.displayName = newDisplayName;
-      currentUser.bio = newBio;
-      
-      // Update in storage
-      localStorage.setItem('anonmsg_user', JSON.stringify(currentUser));
-      
-      const users = JSON.parse(localStorage.getItem('anonmsg_users') || '{}');
-      users[currentUser.username] = currentUser;
-      localStorage.setItem('anonmsg_users', JSON.stringify(users));
+      try {
+        const { error } = await supabase
+          .from('users')
+          .update({
+            display_name: newDisplayName,
+            bio: newBio
+          })
+          .eq('id', currentUser.id);
 
-      showToast('Profile updated!', 'success');
-      showScreen('dashboardScreen');
-      switchTab('profile');
-      updateProfileDisplay();
+        if (error) throw error;
+
+        currentUser.displayName = newDisplayName;
+        currentUser.bio = newBio;
+        
+        localStorage.setItem('anonmsg_current_user', JSON.stringify(currentUser));
+
+        showToast('Profile updated!', 'success');
+        showScreen('dashboardScreen');
+        switchTab('profile');
+        updateProfileDisplay();
+      } catch (error) {
+        console.error('Error updating profile:', error);
+        showToast('Error updating profile', 'error');
+      }
     }
 
     function switchTab(tab) {
-      // Remove active class from all tabs
       document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-      
-      // Add active class to clicked tab
       event.target.classList.add('active');
 
       if (tab === 'inbox') {
@@ -1398,32 +1440,6 @@
         closeModal();
       }
     });
-
-    // Auto-save draft messages (optional feature)
-    let draftTimeout;
-    document.getElementById('messageText').addEventListener('input', function() {
-      clearTimeout(draftTimeout);
-      draftTimeout = setTimeout(() => {
-        const params = new URLSearchParams(window.location.search);
-        const recipient = params.get('to');
-        if (recipient && this.value.trim()) {
-          localStorage.setItem(`anonmsg_draft_${recipient}`, this.value);
-        }
-      }, 1000);
-    });
-
-    // Load draft message when opening send screen
-    function loadDraftMessage() {
-      const params = new URLSearchParams(window.location.search);
-      const recipient = params.get('to');
-      if (recipient) {
-        const draft = localStorage.getItem(`anonmsg_draft_${recipient}`);
-        if (draft) {
-          document.getElementById('messageText').value = draft;
-          document.getElementById('messageCount').textContent = `${draft.length}/500`;
-        }
-      }
-    }
   </script>
 </body>
 </html>
