@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AnonMsg - Send Anonymous Messages & Images</title>
+  <meta name="description" content="Send and receive anonymous messages and images. Share your link and get honest feedback from friends.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #111118;
+      --bg-tertiary: #1a1a24;
+      --text-primary: #ffffff;
+      --text-secondary: #a0a0ab;
+      --text-muted: #6b6b76;
+      --accent-primary: #ff4d6d;
+      --accent-secondary: #ff6b8a;
+      --accent-gradient: linear-gradient(135deg, #ff4d6d, #ff6b8a);
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --danger: #ef4444;
+      --border: rgba(255, 255, 255, 0.1);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.6);
+      --radius: 16px;
+      --radius-lg: 24px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .light {
+      --bg-primary: #fafafa;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #f5f5f7;
+      --text-primary: #1a1a1f;
+      --text-secondary: #4a4a55;
+      --text-muted: #8a8a95;
+      --border: rgba(0, 0, 0, 0.1);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .header {
+      padding: 24px 0;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .tagline {
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .main {
+      padding: 32px 0;
+      min-height: calc(100vh - 120px);
+    }
+
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      white-space: nowrap;
+      min-height: 48px;
+      font-family: inherit;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-gradient);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(255, 77, 109, 0.4);
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-primary);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+      border: none;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #dc2626;
+      transform: translateY(-1px);
+    }
+
+    .input, .textarea {
+      width: 100%;
+      padding: 16px 20px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text-primary);
+      font-size: 14px;
+      transition: var(--transition);
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    .input:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(255, 77, 109, 0.1);
+    }
+
+    .textarea {
+      min-height: 120px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .profile-header {
+      text-align: center;
+      padding: 40px 0;
+    }
+
+    .avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: var(--accent-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      font-size: 36px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .profile-name {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .profile-bio {
+      color: var(--text-secondary);
+      max-width: 300px;
+      margin: 0 auto 24px;
+    }
+
+    .message-item {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .message-content {
+      margin-bottom: 12px;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .message-image {
+      max-width: 100%;
+      border-radius: 12px;
+      margin-top: 12px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .message-image:hover {
+      transform: scale(1.02);
+    }
+
+    .message-time {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .message-actions {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .message-actions button {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 8px;
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: var(--transition);
+    }
+
+    .message-actions button:hover {
+      background: var(--danger);
+      color: white;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-secondary);
+    }
+
+    .empty-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 20px;
+      background: var(--bg-secondary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+
+    .share-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .share-link input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+
+    .share-link input:focus {
+      outline: none;
+    }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow-lg);
+      transform: translateX(400px);
+      transition: var(--transition);
+      z-index: 1000;
+      max-width: 300px;
+    }
+
+    .toast.show {
+      transform: translateX(0);
+    }
+
+    .toast.success {
+      border-left: 4px solid var(--success);
+    }
+
+    .toast.error {
+      border-left: 4px solid var(--danger);
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-tab {
+      flex: 1;
+      padding: 12px 16px;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .nav-tab.active {
+      background: var(--accent-gradient);
+      color: white;
+    }
+
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 48px;
+      height: 48px;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 20px;
+      transition: var(--transition);
+      z-index: 100;
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.1);
+    }
+
+    .image-upload {
+      position: relative;
+      margin-top: 12px;
+    }
+
+    .image-upload input[type="file"] {
+      display: none;
+    }
+
+    .image-upload-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      background: var(--bg-tertiary);
+      cursor: pointer;
+      transition: var(--transition);
+      color: var(--text-secondary);
+    }
+
+    .image-upload-btn:hover {
+      border-color: var(--accent-primary);
+      background: rgba(255, 77, 109, 0.1);
+    }
+
+    .image-preview {
+      margin-top: 12px;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .image-preview img {
+      width: 100%;
+      max-height: 200px;
+      object-fit: cover;
+    }
+
+    .image-preview .remove-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      padding: 20px;
+      cursor: pointer;
+    }
+
+    .modal.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      max-width: 90%;
+      max-height: 90%;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: default;
+    }
+
+    .modal-content img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent-primary);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 40px;
+      color: var(--text-secondary);
+    }
+
+    .loading.show {
+      display: block;
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid var(--border);
+      border-top: 3px solid var(--accent-primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    .logout-btn {
+      margin-top: 20px;
+    }
+
+    .character-count {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    .character-count.warning {
+      color: var(--warning);
+    }
+
+    .character-count.danger {
+      color: var(--danger);
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 16px;
+      }
+      
+      .card {
+        padding: 20px;
+      }
+      
+      .main {
+        padding: 24px 0;
+      }
+      
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .theme-toggle {
+        top: 16px;
+        right: 16px;
+      }
+
+      .toast {
+        top: 16px;
+        right: 16px;
+        max-width: calc(100vw - 32px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="theme-toggle" id="themeToggle" title="Toggle theme">
+    🌙
+  </div>
+
+  <div class="toast" id="toast"></div>
+  
+  <div class="modal" id="imageModal">
+    <div class="modal-content" id="modalContent"></div>
+  </div>
+
+  <header class="header">
+    <div class="container">
+      <div class="logo">AnonMsg</div>
+      <div class="tagline">Send anonymous messages & images</div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container">
+      <!-- Welcome Screen -->
+      <div class="screen active" id="welcomeScreen">
+        <div class="card">
+          <h2 style="text-align: center; margin-bottom: 20px;">Welcome to AnonMsg</h2>
+          <p style="text-align: center; color: var(--text-secondary); margin-bottom: 24px;">
+            Create your profile and start receiving anonymous messages and images from friends.
+          </p>
+          
+          <div class="form-group">
+            <label for="usernameInput">Choose your username</label>
+            <input type="text" class="input" id="usernameInput" placeholder="e.g. johnsmith" maxlength="20">
+            <div class="character-count" id="usernameCount">0/20</div>
+          </div>
+          
+          <div class="form-group">
+            <label for="bioInput">Bio (optional)</label>
+            <textarea class="textarea" id="bioInput" placeholder="Tell people a bit about yourself..." maxlength="150"></textarea>
+            <div class="character-count" id="bioCount">0/150</div>
+          </div>
+          
+          <button class="btn btn-primary" style="width: 100%;" onclick="createProfile()" id="createProfileBtn">
+            Create My Profile
+          </button>
+
+          <div style="text-align: center; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border);">
+            <p style="color: var(--text-muted); font-size: 12px; margin-bottom: 12px;">Already have an account?</p>
+            <button class="btn btn-ghost" onclick="showLoginForm()">Login Instead</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Login Screen -->
+      <div class="screen" id="loginScreen">
+        <div class="card">
+          <h2 style="text-align: center; margin-bottom: 20px;">Login to AnonMsg</h2>
+          <p style="text-align: center; color: var(--text-secondary); margin-bottom: 24px;">
+            Enter your username to access your account.
+          </p>
+          
+          <div class="form-group">
+            <label for="loginUsernameInput">Username</label>
+            <input type="text" class="input" id="loginUsernameInput" placeholder="Enter your username">
+          </div>
+          
+          <button class="btn btn-primary" style="width: 100%;" onclick="loginUser()" id="loginBtn">
+            Login
+          </button>
+
+          <div style="text-align: center; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border);">
+            <button class="btn btn-ghost" onclick="showWelcomeScreen()">Create New Account</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard Screen -->
+      <div class="screen" id="dashboardScreen">
+        <div class="nav-tabs">
+          <button class="nav-tab active" onclick="switchTab('inbox')">📥 Inbox</button>
+          <button class="nav-tab" onclick="switchTab('profile')">👤 Profile</button>
+        </div>
+
+        <!-- Inbox Tab -->
+        <div id="inboxTab">
+          <div class="stats" id="statsContainer">
+            <div class="stat-card">
+              <div class="stat-number" id="totalMessages">0</div>
+              <div class="stat-label">Messages</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number" id="totalImages">0</div>
+              <div class="stat-label">Images</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number" id="totalToday">0</div>
+              <div class="stat-label">Today</div>
+            </div>
+          </div>
+
+          <div id="messagesContainer">
+            <div class="empty-state">
+              <div class="empty-icon">📭</div>
+              <h3>No messages yet</h3>
+              <p>Share your link to start receiving anonymous messages!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile Tab -->
+        <div id="profileTab" style="display: none;">
+          <div class="card">
+            <div class="profile-header">
+              <div class="avatar" id="profileAvatar"></div>
+              <div class="profile-name" id="profileName"></div>
+              <div class="profile-bio" id="profileBio"></div>
+            </div>
+
+            <div class="share-link">
+              <input type="text" id="shareUrl" readonly>
+              <button class="btn btn-secondary" onclick="copyLink()">Copy</button>
+            </div>
+
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+              <button class="btn btn-ghost" style="flex: 1;" onclick="shareLink()">
+                📤 Share Link
+              </button>
+              <button class="btn btn-secondary" style="flex: 1;" onclick="editProfile()">
+                ✏️ Edit Profile
+              </button>
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-top: 12px;">
+              <button class="btn btn-danger logout-btn" style="width: 100%;" onclick="logoutUser()">
+                🚪 Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Send Message Screen -->
+      <div class="screen" id="sendMessageScreen">
+        <div class="card">
+          <div class="profile-header">
+            <div class="avatar" id="recipientAvatar"></div>
+            <div class="profile-name" id="recipientName"></div>
+            <div class="profile-bio" id="recipientBio"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 16px;">Send Anonymous Message</h3>
+          
+          <div class="form-group">
+            <textarea class="textarea" id="messageText" placeholder="Type your anonymous message here..." maxlength="500"></textarea>
+            <div class="character-count" id="messageCount">0/500</div>
+          </div>
+
+          <div class="image-upload">
+            <input type="file" id="imageInput" accept="image/*">
+            <div class="image-upload-btn" onclick="document.getElementById('imageInput').click()">
+              <span>📎</span>
+              <span>Attach Image (optional)</span>
+            </div>
+            <div class="image-preview" id="imagePreview" style="display: none;">
+              <img id="previewImg" alt="Preview" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/d78379e9-7a77-4199-b086-266d0e2a61f7.png">
+              <button class="remove-btn" onclick="removeImage()">&times;</button>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 12px; margin-top: 20px;">
+            <button class="btn btn-ghost" style="flex: 1;" onclick="goToDashboard()">
+              ← Back
+            </button>
+            <button class="btn btn-primary" style="flex: 1;" onclick="sendMessage()" id="sendBtn">
+              Send Message
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit Profile Screen -->
+      <div class="screen" id="editProfileScreen">
+        <div class="card">
+          <h3 style="margin-bottom: 20px;">Edit Profile</h3>
+          
+          <div class="form-group">
+            <label for="editUsernameInput">Display Name</label>
+            <input type="text" class="input" id="editUsernameInput" maxlength="20">
+            <div class="character-count" id="editUsernameCount">0/20</div>
+          </div>
+          
+          <div class="form-group">
+            <label for="editBioInput">Bio</label>
+            <textarea class="textarea" id="editBioInput" maxlength="150"></textarea>
+            <div class="character-count" id="editBioCount">0/150</div>
+          </div>
+          
+          <div style="display: flex; gap: 12px;">
+            <button class="btn btn-ghost" style="flex: 1;" onclick="cancelEdit()">
+              Cancel
+            </button>
+            <button class="btn btn-primary" style="flex: 1;" onclick="saveProfile()">
+              Save Changes
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Global state
+    let currentUser = null;
+    let currentScreen = 'welcomeScreen';
+    let selectedImage = null;
+
+    // Initialize app
+    document.addEventListener('DOMContentLoaded', function() {
+      loadCurrentUser();
+      setupEventListeners();
+      loadTheme();
+      checkUrlParams();
+    });
+
+    function setupEventListeners() {
+      // Theme toggle
+      document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+      
+      // Image upload
+      document.getElementById('imageInput').addEventListener('change', handleImageSelect);
+      
+      // Modal close
+      document.getElementById('imageModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+          closeModal();
+        }
+      });
+
+      // Character counting
+      setupCharacterCounter('usernameInput', 'usernameCount', 20);
+      setupCharacterCounter('bioInput', 'bioCount', 150);
+      setupCharacterCounter('messageText', 'messageCount', 500);
+      setupCharacterCounter('editUsernameInput', 'editUsernameCount', 20);
+      setupCharacterCounter('editBioInput', 'editBioCount', 150);
+
+      // Enter key handling
+      document.getElementById('messageText').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && e.ctrlKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+
+      // Login on Enter
+      document.getElementById('loginUsernameInput').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          loginUser();
+        }
+      });
+    }
+
+    function setupCharacterCounter(inputId, counterId, maxLength) {
+      const input = document.getElementById(inputId);
+      const counter = document.getElementById(counterId);
+      
+      if (!input || !counter) return;
+
+      input.addEventListener('input', function() {
+        const length = this.value.length;
+        counter.textContent = `${length}/${maxLength}`;
+        
+        counter.className = 'character-count';
+        if (length > maxLength * 0.8) {
+          counter.classList.add('warning');
+        }
+        if (length >= maxLength) {
+          counter.classList.add('danger');
+        }
+      });
+    }
+
+    function loadCurrentUser() {
+      const user = localStorage.getItem('anonmsg_user');
+      if (user) {
+        currentUser = JSON.parse(user);
+        showScreen('dashboardScreen');
+        loadDashboard();
+      }
+    }
+
+    function checkUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const username = params.get('to');
+      
+      if (username) {
+        if (currentUser && username === currentUser.username) {
+          // Can't send message to yourself
+          showToast('You cannot send a message to yourself', 'error');
+          showScreen('dashboardScreen');
+          window.history.replaceState({}, '', window.location.pathname);
+          return;
+        }
+        
+        loadRecipientProfile(username);
+        showScreen('sendMessageScreen');
+      }
+    }
+
+    function createProfile() {
+      const username = document.getElementById('usernameInput').value.trim();
+      const bio = document.getElementById('bioInput').value.trim();
+      const btn = document.getElementById('createProfileBtn');
+      
+      if (!username) {
+        showToast('Please enter a username', 'error');
+        return;
+      }
+      
+      if (username.length < 3) {
+        showToast('Username must be at least 3 characters', 'error');
+        return;
+      }
+      
+      if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+        showToast('Username can only contain letters, numbers, and underscores', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Creating...';
+
+      // Check if username exists
+      const existingUsers = JSON.parse(localStorage.getItem('anonmsg_users') || '{}');
+      if (existingUsers[username.toLowerCase()]) {
+        showToast('Username already taken', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Create My Profile';
+        return;
+      }
+
+      // Create user
+      currentUser = {
+        username: username.toLowerCase(),
+        displayName: username,
+        bio: bio || '',
+        createdAt: Date.now(),
+        messageCount: 0
+      };
+
+      // Save user
+      localStorage.setItem('anonmsg_user', JSON.stringify(currentUser));
+      
+      // Add to users list
+      existingUsers[username.toLowerCase()] = currentUser;
+      localStorage.setItem('anonmsg_users', JSON.stringify(existingUsers));
+
+      showToast('Profile created successfully!', 'success');
+      showScreen('dashboardScreen');
+      loadDashboard();
+      
+      // Clear form
+      document.getElementById('usernameInput').value = '';
+      document.getElementById('bioInput').value = '';
+      btn.disabled = false;
+      btn.textContent = 'Create My Profile';
+    }
+
+    function showLoginForm() {
+      showScreen('loginScreen');
+    }
+
+    function showWelcomeScreen() {
+      showScreen('welcomeScreen');
+    }
+
+    function loginUser() {
+      const username = document.getElementById('loginUsernameInput').value.trim();
+      const btn = document.getElementById('loginBtn');
+      
+      if (!username) {
+        showToast('Please enter your username', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Logging in...';
+
+      const users = JSON.parse(localStorage.getItem('anonmsg_users') || '{}');
+      const user = users[username.toLowerCase()];
+      
+      if (!user) {
+        showToast('Username not found', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Login';
+        return;
+      }
+
+      currentUser = user;
+      localStorage.setItem('anonmsg_user', JSON.stringify(currentUser));
+      
+      showToast('Logged in successfully!', 'success');
+      showScreen('dashboardScreen');
+      loadDashboard();
+      
+      // Clear form
+      document.getElementById('loginUsernameInput').value = '';
+      btn.disabled = false;
+      btn.textContent = 'Login';
+    }
+
+    function logoutUser() {
+      if (!confirm('Are you sure you want to logout?')) {
+        return;
+      }
+
+      localStorage.removeItem('anonmsg_user');
+      currentUser = null;
+      showScreen('welcomeScreen');
+      showToast('Logged out successfully', 'success');
+    }
+
+    function loadDashboard() {
+      updateProfileDisplay();
+      loadMessages();
+      updateStats();
+    }
+
+    function updateProfileDisplay() {
+      document.getElementById('profileAvatar').textContent = currentUser.displayName.charAt(0).toUpperCase();
+      document.getElementById('profileName').textContent = currentUser.displayName;
+      document.getElementById('profileBio').textContent = currentUser.bio || 'No bio yet';
+      document.getElementById('shareUrl').value = `${window.location.origin}${window.location.pathname}?to=${currentUser.username}`;
+    }
+
+    function loadMessages() {
+      const messages = JSON.parse(localStorage.getItem(`anonmsg_messages_${currentUser.username}`) || '[]');
+      const container = document.getElementById('messagesContainer');
+      
+      if (messages.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3>No messages yet</h3>
+            <p>Share your link to start receiving anonymous messages!</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Sort messages by timestamp (newest first)
+      messages.sort((a, b) => b.timestamp - a.timestamp);
+
+      container.innerHTML = messages.map(message => `
+        <div class="message-item fade-in">
+          <div class="message-actions">
+            <button onclick="deleteMessage('${message.id}')" title="Delete message">🗑️</button>
+          </div>
+          <div class="message-content">${escapeHtml(message.text)}</div>
+          ${message.image ? `<img class="message-image" src="${message.image}" alt="Attached image" onclick="openImageModal('${message.image}')">` : ''}
+          <div class="message-time">${formatTime(message.timestamp)}</div>
+        </div>
+      `).join('');
+    }
+
+    function deleteMessage(messageId) {
+      if (!confirm('Are you sure you want to delete this message?')) {
+        return;
+      }
+
+      const messages = JSON.parse(localStorage.getItem(`anonmsg_messages_${currentUser.username}`) || '[]');
+      const filteredMessages = messages.filter(m => m.id !== messageId);
+      
+      localStorage.setItem(`anonmsg_messages_${currentUser.username}`, JSON.stringify(filteredMessages));
+      
+      loadMessages();
+      updateStats();
+      showToast('Message deleted', 'success');
+    }
+
+    function updateStats() {
+      const messages = JSON.parse(localStorage.getItem(`anonmsg_messages_${currentUser.username}`) || '[]');
+      const today = new Date().toDateString();
+      const todayMessages = messages.filter(m => new Date(m.timestamp).toDateString() === today);
+      const imageMessages = messages.filter(m => m.image);
+
+      document.getElementById('totalMessages').textContent = messages.length;
+      document.getElementById('totalImages').textContent = imageMessages.length;
+      document.getElementById('totalToday').textContent = todayMessages.length;
+    }
+
+    function loadRecipientProfile(username) {
+      const users = JSON.parse(localStorage.getItem('anonmsg_users') || '{}');
+      const recipient = users[username.toLowerCase()];
+      
+      if (!recipient) {
+        showToast('User not found', 'error');
+        if (currentUser) {
+          showScreen('dashboardScreen');
+        } else {
+          showScreen('welcomeScreen');
+        }
+        window.history.replaceState({}, '', window.location.pathname);
+        return;
+      }
+
+      document.getElementById('recipientAvatar').textContent = recipient.displayName.charAt(0).toUpperCase();
+      document.getElementById('recipientName').textContent = recipient.displayName;
+      document.getElementById('recipientBio').textContent = recipient.bio || 'No bio';
+    }
+
+    function sendMessage() {
+      const text = document.getElementById('messageText').value.trim();
+      const params = new URLSearchParams(window.location.search);
+      const recipientUsername = params.get('to');
+      const btn = document.getElementById('sendBtn');
+      
+      if (!text && !selectedImage) {
+        showToast('Please enter a message or select an image', 'error');
+        return;
+      }
+
+      if (!recipientUsername) {
+        showToast('Invalid recipient', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+
+      const message = {
+        id: Date.now() + Math.random().toString(36).substr(2, 9),
+        text: text,
+        image: selectedImage,
+        timestamp: Date.now(),
+        recipient: recipientUsername
+      };
+
+      // Save message
+      const messages = JSON.parse(localStorage.getItem(`anonmsg_messages_${recipientUsername}`) || '[]');
+      messages.push(message);
+      localStorage.setItem(`anonmsg_messages_${recipientUsername}`, JSON.stringify(messages));
+
+      // Clear form
+      document.getElementById('messageText').value = '';
+      document.getElementById('messageCount').textContent = '0/500';
+      removeImage();
+
+      showToast('Message sent anonymously!', 'success');
+      
+      // Redirect after short delay
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = 'Send Message';
+        
+        if (currentUser) {
+          showScreen('dashboardScreen');
+          window.history.replaceState({}, '', window.location.pathname);
+        } else {
+          showScreen('welcomeScreen');
+          window.history.replaceState({}, '', window.location.pathname);
+        }
+      }, 1500);
+    }
+
+    function handleImageSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('Image must be less than 5MB', 'error');
+        return;
+      }
+
+      if (!file.type.startsWith('image/')) {
+        showToast('Please select a valid image file', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        selectedImage = e.target.result;
+        document.getElementById('previewImg').src = selectedImage;
+        document.getElementById('imagePreview').style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeImage() {
+      selectedImage = null;
+      document.getElementById('imagePreview').style.display = 'none';
+      document.getElementById('imageInput').value = '';
+    }
+
+    function openImageModal(imageSrc) {
+      const modal = document.getElementById('imageModal');
+      const content = document.getElementById('modalContent');
+      content.innerHTML = `<img src="${imageSrc}" alt="Full size image">`;
+      modal.classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('imageModal').classList.remove('show');
+    }
+
+    function copyLink() {
+      const shareUrl = document.getElementById('shareUrl');
+      shareUrl.select();
+      document.execCommand('copy');
+      showToast('Link copied to clipboard!', 'success');
+    }
+
+    function shareLink() {
+      const shareUrl = document.getElementById('shareUrl').value;
+      
+      if (navigator.share) {
+        navigator.share({
+          title: 'Send me an anonymous message',
+          text: 'Send me an anonymous message on AnonMsg!',
+          url: shareUrl
+        });
+      } else {
+        copyLink();
+      }
+    }
+
+    function editProfile() {
+      document.getElementById('editUsernameInput').value = currentUser.displayName;
+      document.getElementById('editBioInput').value = currentUser.bio;
+      
+      // Update character counts
+      document.getElementById('editUsernameCount').textContent = `${currentUser.displayName.length}/20`;
+      document.getElementById('editBioCount').textContent = `${currentUser.bio.length}/150`;
+      
+      showScreen('editProfileScreen');
+    }
+
+    function cancelEdit() {
+      showScreen('dashboardScreen');
+      switchTab('profile');
+    }
+
+    function saveProfile() {
+      const newDisplayName = document.getElementById('editUsernameInput').value.trim();
+      const newBio = document.getElementById('editBioInput').value.trim();
+      
+      if (!newDisplayName) {
+        showToast('Display name cannot be empty', 'error');
+        return;
+      }
+
+      if (newDisplayName.length > 20) {
+        showToast('Display name must be 20 characters or less', 'error');
+        return;
+      }
+
+      if (newBio.length > 150) {
+        showToast('Bio must be 150 characters or less', 'error');
+        return;
+      }
+
+      currentUser.displayName = newDisplayName;
+      currentUser.bio = newBio;
+      
+      // Update in storage
+      localStorage.setItem('anonmsg_user', JSON.stringify(currentUser));
+      
+      const users = JSON.parse(localStorage.getItem('anonmsg_users') || '{}');
+      users[currentUser.username] = currentUser;
+      localStorage.setItem('anonmsg_users', JSON.stringify(users));
+
+      showToast('Profile updated!', 'success');
+      showScreen('dashboardScreen');
+      switchTab('profile');
+      updateProfileDisplay();
+    }
+
+    function switchTab(tab) {
+      // Remove active class from all tabs
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      
+      // Add active class to clicked tab
+      event.target.classList.add('active');
+
+      if (tab === 'inbox') {
+        document.getElementById('inboxTab').style.display = 'block';
+        document.getElementById('profileTab').style.display = 'none';
+        loadMessages();
+        updateStats();
+      } else if (tab === 'profile') {
+        document.getElementById('inboxTab').style.display = 'none';
+        document.getElementById('profileTab').style.display = 'block';
+      }
+    }
+
+    function goToDashboard() {
+      if (currentUser) {
+        showScreen('dashboardScreen');
+      } else {
+        showScreen('welcomeScreen');
+      }
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+      currentScreen = screenId;
+    }
+
+    function toggleTheme() {
+      const body = document.body;
+      const themeToggle = document.getElementById('themeToggle');
+      
+      if (body.classList.contains('light')) {
+        body.classList.remove('light');
+        themeToggle.textContent = '🌙';
+        localStorage.setItem('anonmsg_theme', 'dark');
+      } else {
+        body.classList.add('light');
+        themeToggle.textContent = '☀️';
+        localStorage.setItem('anonmsg_theme', 'light');
+      }
+    }
+
+    function loadTheme() {
+      const theme = localStorage.getItem('anonmsg_theme');
+      const themeToggle = document.getElementById('themeToggle');
+      
+      if (theme === 'light') {
+        document.body.classList.add('light');
+        themeToggle.textContent = '☀️';
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast ${type}`;
+      toast.classList.add('show');
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    function formatTime(timestamp) {
+      const date = new Date(timestamp);
+      const now = new Date();
+      const diff = now - date;
+      
+      if (diff < 60000) return 'Just now';
+      if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+      if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
+      if (diff < 2592000000) return `${Math.floor(diff / 86400000)}d ago`;
+      
+      return date.toLocaleDateString();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML.replace(/\n/g, '<br>');
+    }
+
+    // Handle back button
+    window.addEventListener('popstate', function(e) {
+      if (currentScreen === 'sendMessageScreen') {
+        goToDashboard();
+      }
+    });
+
+    // Handle keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    // Auto-save draft messages (optional feature)
+    let draftTimeout;
+    document.getElementById('messageText').addEventListener('input', function() {
+      clearTimeout(draftTimeout);
+      draftTimeout = setTimeout(() => {
+        const params = new URLSearchParams(window.location.search);
+        const recipient = params.get('to');
+        if (recipient && this.value.trim()) {
+          localStorage.setItem(`anonmsg_draft_${recipient}`, this.value);
+        }
+      }, 1000);
+    });
+
+    // Load draft message when opening send screen
+    function loadDraftMessage() {
+      const params = new URLSearchParams(window.location.search);
+      const recipient = params.get('to');
+      if (recipient) {
+        const draft = localStorage.getItem(`anonmsg_draft_${recipient}`);
+        if (draft) {
+          document.getElementById('messageText').value = draft;
+          document.getElementById('messageCount').textContent = `${draft.length}/500`;
+        }
+      }
+    }
+  </script>
+</body>
+</html>
+
